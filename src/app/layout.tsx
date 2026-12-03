@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LudyMar | Ropa y accesorios",
+  title: "LudyMar",
   description: "Tienda virtual de ropa y accesorios para hombre, mujer, niño y niña.",
 };
 
