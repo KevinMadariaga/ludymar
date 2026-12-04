@@ -200,7 +200,7 @@ export default async function PosSummary({ searchParams }: { searchParams: Promi
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Apartados y préstamos</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          <div className={card}>
+          <div className={`${card} col-span-2 lg:col-span-1`}>
             <p className="text-sm text-stone-500">Abonos del día</p>
             <p className="text-2xl font-bold tabular-nums">{money.format(s.deposits.total)}</p>
             <p className="text-xs text-stone-500">{s.deposits.count} abonos</p>

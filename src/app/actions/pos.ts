@@ -79,7 +79,8 @@ export async function createSale(_prev: PosActionState, formData: FormData): Pro
   const method = str(formData.get("method"));
   if (!isPaymentMethod(method)) return { ok: false, message: "Elige el método de pago." };
   const today = storeDay();
-  const day = str(formData.get("day"), 10) || today;
+  // Solo el admin puede registrar una venta con fecha pasada; el vendedor siempre vende hoy
+  const day = seller.role === "admin" ? str(formData.get("day"), 10) || today : today;
   if (!isYmd(day) || day > today) return { ok: false, message: "La fecha de la venta no es válida (no puede ser futura)." };
 
   const discountType = str(formData.get("discountType")) as DiscountType;

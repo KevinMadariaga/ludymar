@@ -60,7 +60,7 @@ export default async function PosInventory({ searchParams }: { searchParams: Pro
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {cards.map(({ p, color }) => (
             <li key={`${p.id}-${color?.name ?? ""}`} className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
-              <div className="relative aspect-[4/5] bg-stone-100">
+              <div className="relative aspect-[4/5] overflow-hidden bg-stone-100">
                 {(color?.images[0] ?? p.images[0]) ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={color?.images[0] ?? p.images[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -90,7 +90,7 @@ export default async function PosInventory({ searchParams }: { searchParams: Pro
                 </p>
                 {p.sizeStock.length > 0 && (
                   <div className="mt-auto flex flex-col gap-1 pt-1">
-                    <div className="grid grid-cols-4 gap-1">
+                    <div className="grid grid-cols-5 gap-1">
                       {p.sizeStock.map((s) => (
                         <div
                           key={s.size}

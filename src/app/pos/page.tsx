@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 // Vender: buscador de productos con stock + ticket
 export default async function PosSell() {
-  await requirePos();
+  const user = await requirePos();
   const products = await getProducts();
-  return <PosRegister products={products} today={storeDay()} />;
+  return <PosRegister products={products} today={storeDay()} canChangeDate={user.role === "admin"} />;
 }

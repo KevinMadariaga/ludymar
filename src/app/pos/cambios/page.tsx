@@ -65,22 +65,22 @@ export default async function PosExchanges({ searchParams }: { searchParams: Pro
       )}
 
       {/* Paso 1: elegir la venta o el pedido (mes actual; otros meses con el filtro) */}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-end">
         <Form action="/pos/cambios" className="flex items-end gap-2">
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm sm:flex-none">
             Mes
-            <input type="month" name="mes" defaultValue={month} max={thisMonth} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-base sm:text-sm" />
+            <input type="month" name="mes" defaultValue={month} max={thisMonth} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base sm:text-sm" />
           </label>
-          <button type="submit" className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:border-stone-500">
+          <button type="submit" className="w-20 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:border-stone-500">
             Ver
           </button>
         </Form>
-        <Form action="/pos/cambios" className="ml-auto flex items-end gap-2">
-          <label className="flex flex-col gap-1 text-sm">
+        <Form action="/pos/cambios" className="flex items-end gap-2 sm:ml-auto">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm sm:flex-none">
             Buscar por número
-            <input name="doc" defaultValue={doc} required placeholder="V-0001 o LM-0001" autoCapitalize="characters" className="w-44 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base uppercase sm:text-sm" />
+            <input name="doc" defaultValue={doc} required placeholder="V-0001 o LM-0001" autoCapitalize="characters" className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base uppercase sm:w-44 sm:text-sm" />
           </label>
-          <button type="submit" className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
+          <button type="submit" className="w-20 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
             Buscar
           </button>
         </Form>

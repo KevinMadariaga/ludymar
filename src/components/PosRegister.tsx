@@ -70,11 +70,13 @@ export function PosRegister({
   today,
   mode = "sale",
   returned,
+  canChangeDate = false,
 }: {
   products: PublicProduct[];
   today: string;
   mode?: Mode;
   returned?: ReturnedLine;
+  canChangeDate?: boolean; // solo el admin registra ventas de días pasados
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "">("");
@@ -256,6 +258,7 @@ export function PosRegister({
         today={today}
         mode={mode}
         returned={returned}
+        canChangeDate={canChangeDate}
         onBrowse={() => setBrowsing(true)}
       />
 
@@ -460,6 +463,7 @@ function Ticket({
   today,
   mode,
   returned,
+  canChangeDate,
   onBrowse,
 }: {
   lines: Line[];
@@ -467,6 +471,7 @@ function Ticket({
   today: string;
   mode: Mode;
   returned?: ReturnedLine;
+  canChangeDate: boolean;
   onBrowse: () => void;
 }) {
   const [state, action, pending] = useActionState(submitPos, null);
@@ -1007,14 +1012,14 @@ function Ticket({
         <div className="grid grid-cols-2 items-end gap-3 border-t border-stone-200 pt-3 text-sm">
           <label className="flex flex-col gap-1">
             Fecha de la venta
-            <input
-              type="date"
-              name="day"
-              defaultValue={today}
-              max={today}
-              required
-              className={field}
-            />
+            {canChangeDate ? (
+              <input type="date" name="day" defaultValue={today} max={today} required className={field} />
+            ) : (
+              // Vendedor: siempre la fecha de hoy (el servidor también la fija)
+              <span className="rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 text-stone-700">
+                Hoy · {today.split("-").reverse().join("/")}
+              </span>
+            )}
           </label>
           <label className="flex items-center gap-2 pb-2">
             <input type="checkbox" name="ticket" className="size-4" />
