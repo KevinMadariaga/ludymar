@@ -84,6 +84,17 @@ export function PosRegister({
     color: string;
   } | null>(null);
   const picker = useRef<HTMLDialogElement>(null);
+  // Celular: el ticket es la pantalla principal y las prendas se eligen en una pantalla aparte
+  const [browsing, setBrowsing] = useState(false);
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const subtotal = lines.reduce((t, l) => t + l.unitPrice * l.qty, 0);
+  const header = (
+    <div>
+      {(mode === "layaway" || mode === "loan") && <BackLink href={BACK[mode][0]}>{BACK[mode][1]}</BackLink>}
+      {mode === "exchange" && returned && <BackLink href={`/pos/cambios?doc=${returned.doc}`}>{returned.doc}</BackLink>}
+      <h1 className="text-xl font-bold sm:text-2xl">{TITLES[mode]}</h1>
+    </div>
+  );
 
   const shown = useMemo(() => {
     const q = normalize(query.trim());
@@ -114,6 +125,7 @@ export function PosRegister({
     if (mode === "exchange") {
       setLines([{ ...line, key, qty: 1, maxQty: 1 }]);
       picker.current?.close();
+      setBrowsing(false);
       return;
     }
     setLines((prev) =>
@@ -129,19 +141,22 @@ export function PosRegister({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:pb-0">
-      {/* Productos */}
-      <section className="flex min-w-0 flex-col gap-4">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6">
+      <div className="lg:hidden">{header}</div>
+      {/* Productos: en computador a la izquierda; en el celular, pantalla completa al tocar "Agregar prendas" */}
+      <section
+        className={`min-w-0 flex-col gap-4 lg:flex ${
+          browsing ? "fixed inset-0 z-40 flex overflow-y-auto *:shrink-0 bg-stone-50 p-4 pb-24 lg:static lg:z-auto lg:overflow-visible lg:bg-transparent lg:p-0" : "hidden"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3 lg:hidden">
+          <h2 className="text-lg font-bold">Elegir prendas</h2>
+          <button type="button" onClick={() => setBrowsing(false)} aria-label="Cerrar" className="rounded-full p-2 text-xl leading-none hover:bg-stone-200">
+            ×
+          </button>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            {(mode === "layaway" || mode === "loan") && (
-              <BackLink href={BACK[mode][0]}>{BACK[mode][1]}</BackLink>
-            )}
-            {mode === "exchange" && returned && (
-              <BackLink href={`/pos/cambios?doc=${returned.doc}`}>{returned.doc}</BackLink>
-            )}
-            <h1 className="text-xl font-bold sm:text-2xl">{TITLES[mode]}</h1>
-          </div>
+          <div className="hidden lg:block">{header}</div>
           <input
             type="search"
             value={query}
@@ -196,7 +211,7 @@ export function PosRegister({
                   {/* Alto fijo: el nombre ocupa máximo 2 líneas con letra más pequeña si es largo */}
                   <div className="flex flex-1 flex-col gap-0.5 p-2.5">
                     <span
-                      className={`line-clamp-2 h-[2.25rem] font-medium leading-tight ${p.name.length > 28 ? "text-xs" : "text-sm"}`}
+                      className={`line-clamp-2 h-[2.25rem] font-medium leading-[1.125rem] ${p.name.length > 28 ? "text-xs" : "text-sm"}`}
                       title={p.name}
                     >
                       {p.name}
@@ -241,21 +256,19 @@ export function PosRegister({
         today={today}
         mode={mode}
         returned={returned}
+        onBrowse={() => setBrowsing(true)}
       />
 
-      {/* Celular: barra fija con el total que lleva al ticket */}
-      {lines.length > 0 && (
-        <a
-          href="#ticket"
-          className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between rounded-xl bg-stone-900 px-4 py-3 text-white shadow-lg lg:hidden"
+      {/* Celular, eligiendo prendas: barra fija que vuelve al ticket */}
+      {browsing && (
+        <button
+          type="button"
+          onClick={() => setBrowsing(false)}
+          className="fixed inset-x-3 bottom-3 z-50 flex items-center justify-between rounded-xl bg-stone-900 px-4 py-3 text-white shadow-lg transition-transform duration-150 ease-out active:scale-[0.98] lg:hidden"
         >
-          <span className="text-sm">
-            Ticket · {lines.reduce((n, l) => n + l.qty, 0)} prendas
-          </span>
-          <span className="font-semibold tabular-nums">
-            {money.format(lines.reduce((t, l) => t + l.unitPrice * l.qty, 0))} ↓
-          </span>
-        </a>
+          <span className="text-sm">{count > 0 ? `Ver ticket · ${count} ${count === 1 ? "prenda" : "prendas"}` : "Volver al ticket"}</span>
+          {count > 0 && <span className="font-semibold tabular-nums">{money.format(subtotal)} →</span>}
+        </button>
       )}
 
       <dialog
@@ -447,12 +460,14 @@ function Ticket({
   today,
   mode,
   returned,
+  onBrowse,
 }: {
   lines: Line[];
   setLines: React.Dispatch<React.SetStateAction<Line[]>>;
   today: string;
   mode: Mode;
   returned?: ReturnedLine;
+  onBrowse: () => void;
 }) {
   const [state, action, pending] = useActionState(submitPos, null);
   const [discountType, setDiscountType] = useState<DiscountType>("");
@@ -574,8 +589,17 @@ function Ticket({
         </div>
       )}
 
+      {/* Celular: abre la pantalla para elegir prendas */}
+      <button
+        type="button"
+        onClick={onBrowse}
+        className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 py-4 font-medium text-stone-700 transition-transform duration-150 ease-out active:scale-[0.98] lg:hidden"
+      >
+        <span className="text-xl leading-none">+</span>
+        {mode === "exchange" ? (lines.length ? "Cambiar prenda nueva" : "Elegir prenda nueva") : "Agregar prendas"}
+      </button>
       {lines.length === 0 ? (
-        <p className="rounded-lg bg-stone-50 py-8 text-center text-sm text-stone-500">
+        <p className="hidden rounded-lg bg-stone-50 py-8 text-center text-sm text-stone-500 lg:block">
           Toca una prenda para agregarla.
         </p>
       ) : (
@@ -846,7 +870,7 @@ function Ticket({
               ([m, label]) => (
                 <label
                   key={m}
-                  className={`cursor-pointer rounded-lg border py-2 text-center ${method === m ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300"}`}
+                  className={`min-w-0 cursor-pointer truncate rounded-lg border px-1 py-2 text-center text-[13px] sm:text-sm ${method === m ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300"}`}
                 >
                   <input
                     type="radio"
@@ -910,7 +934,7 @@ function Ticket({
               name="customerName"
               required={needsPerson}
               maxLength={80}
-              placeholder={needsPerson ? "Nombre *" : "Nombre (opcional)"}
+              placeholder={needsPerson ? "Nombre *" : "Nombre"}
               aria-label="Nombre"
               className={field}
             />
@@ -919,7 +943,7 @@ function Ticket({
               type="tel"
               required={needsPerson}
               maxLength={20}
-              placeholder={needsPerson ? "Celular *" : "Celular (opcional)"}
+              placeholder={needsPerson ? "Celular *" : "Celular"}
               aria-label="Celular"
               className={field}
             />

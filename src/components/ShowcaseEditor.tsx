@@ -30,7 +30,7 @@ export function CopyLink({ slug }: { slug: string }) {
     <button
       type="button"
       onClick={async () => {
-        await navigator.clipboard.writeText(`${location.origin}/catalogo/${slug}`).catch(() => {});
+        await navigator.clipboard.writeText(`${location.origin}/tv/${slug}`).catch(() => {});
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}

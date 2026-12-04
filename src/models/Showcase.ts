@@ -1,6 +1,6 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
-// Catálogo animado para mostrar en un televisor. Se abre con /catalogo/<slug> (código al azar).
+// Catálogo animado para mostrar en un televisor. Se abre con /tv/<slug> (código al azar).
 const showcaseSchema = new Schema(
   {
     slug: { type: String, required: true, unique: true },

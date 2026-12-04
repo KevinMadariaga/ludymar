@@ -12,14 +12,17 @@ const TONE = { admin: "bg-stone-900 text-white", pos: "bg-violet-100 text-violet
 
 export default async function AdminUsers() {
   const me = await requireAdmin();
-  const users = await listUsers();
+  // Solo cuentas del equipo: los clientes que se registran en la tienda no se listan
+  const users = (await listUsers()).filter((u) => u.role === "admin" || u.role === "pos");
   const sellers = users.filter((u) => u.role === "pos").length;
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <div>
         <h1 className="text-xl font-bold sm:text-2xl">Usuarios ({users.length})</h1>
-        <p className="text-sm text-stone-500">{sellers} vendedores del punto de venta</p>
+        <p className="text-sm text-stone-500">
+          {users.length - sellers} administradores · {sellers} vendedores
+        </p>
       </div>
       <SellerForm />
       <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
@@ -38,9 +41,9 @@ export default async function AdminUsers() {
               {role !== "admin" && u.id !== me.id && (
                 <form action={setUserRole}>
                   <input type="hidden" name="id" value={u.id} />
-                  <input type="hidden" name="role" value={role === "pos" ? "customer" : "pos"} />
+                  <input type="hidden" name="role" value="customer" />
                   <button type="submit" className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:border-stone-500">
-                    {role === "pos" ? "Quitar vendedor" : "Hacer vendedor"}
+                    Quitar acceso
                   </button>
                 </form>
               )}

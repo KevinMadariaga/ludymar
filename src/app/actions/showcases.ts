@@ -12,19 +12,23 @@ export type ShowcaseActionState = { ok: boolean; message: string } | null;
 const NOT_ADMIN = { ok: false, message: "Debes ingresar como administrador." } as const;
 const isId = (id: string) => /^[a-f0-9]{24}$/i.test(id);
 const str = (v: FormDataEntryValue | null, max = 80) => String(v ?? "").trim().slice(0, max);
-// Código del link: 10 caracteres al azar (difícil de adivinar)
-const newSlug = () => randomBytes(8).toString("base64url").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10).padEnd(10, "0");
+// Código del link corto: 6 letras/números al azar (32^6 ≈ mil millones de opciones)
+const ABC = "abcdefghijkmnpqrstuvwxyz23456789"; // sin l, o, 0, 1: fáciles de confundir al escribirlo en el TV
+const newSlug = () => Array.from(randomBytes(6), (b) => ABC[b % ABC.length]).join("");
 
 function refresh(slug?: string) {
   revalidatePath("/admin/catalogos", "layout");
-  if (slug) revalidatePath(`/catalogo/${slug}`);
+  if (slug) revalidatePath(`/tv/${slug}`);
 }
 
 // Crea un catálogo vacío y abre su edición
 export async function createShowcase(): Promise<void> {
   if (!(await isAdmin())) return;
   await connectDB();
-  const doc = await Showcase.create({ slug: newSlug(), title: "Nuevo catálogo", items: [] });
+  let doc;
+  // Reintenta si el código ya existe (muy improbable)
+  for (let i = 0; !doc && i < 5; i++) doc = await Showcase.create({ slug: newSlug(), title: "Nuevo catálogo", items: [] }).catch(() => null);
+  if (!doc) return;
   refresh();
   redirect(`/admin/catalogos/${doc._id}?nuevo=1`);
 }

@@ -43,7 +43,7 @@ html[data-ticket="58"] {
   }
 }
 
-/* Catálogo para TV (/catalogo/<código>): zoom lento, fundido y barra de avance */
+/* Catálogo para TV (/tv/<código>): zoom lento, fundido y barra de avance */
 @keyframes sc-zoom {
   from { transform: scale(1); }
   to { transform: scale(1.08); }

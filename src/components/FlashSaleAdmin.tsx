@@ -97,24 +97,103 @@ function FlashForm({ p, now, onSaved }: { p: FlashRowData; now: number; onSaved?
   );
 }
 
-// Tarjeta de una oferta: foto arriba, opciones debajo
-function OfferCard({ p, now }: { p: FlashRowData; now: number }) {
-  const status = statusOf(p, now);
+const DAY = 86_400_000;
+const days = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
+
+// Tiempo de la oferta en palabras: cuánto falta para empezar o terminar, y cuántos días dura
+function timeOf(p: FlashRowData, now: number) {
+  if (p.flashStartsAt === null || p.flashEndsAt === null) return null;
+  const total = Math.round((p.flashEndsAt - p.flashStartsAt) / DAY);
+  if (now >= p.flashEndsAt) return { big: "Terminó", small: `Duró ${days(total)}`, tone: "text-stone-500", bar: 100 };
+  if (now < p.flashStartsAt) return { big: `Empieza en ${days(Math.ceil((p.flashStartsAt - now) / DAY))}`, small: `Dura ${days(total)}`, tone: "text-amber-700", bar: 0 };
+  const left = Math.ceil((p.flashEndsAt - now) / DAY);
+  return {
+    big: left === 1 ? "Termina hoy" : `Quedan ${days(left)}`,
+    small: `Activa ${days(total)} en total`,
+    tone: left === 1 ? "text-red-700" : "text-green-700",
+    bar: Math.min(100, Math.round(((now - p.flashStartsAt) / (p.flashEndsAt - p.flashStartsAt)) * 100)),
+  };
+}
+
+// Tiempo de la oferta: texto grande + días totales + barra
+function TimeInfo({ time }: { time: NonNullable<ReturnType<typeof timeOf>> }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
-      <div className="relative">
-        <Photo p={p} className="aspect-[16/9] w-full sm:aspect-[4/3]" />
-        <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-1 text-xs font-semibold text-white">-{p.discountPercentage}%</span>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className={`text-lg font-bold ${time.tone}`}>{time.big}</p>
+        <p className="shrink-0 text-xs text-stone-500">{time.small}</p>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-3">
-        <div>
-          <p className="font-medium">{p.name}</p>
-          <p className="text-xs text-stone-500">{CATEGORIES[p.category]}</p>
-          {status && <p className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${status.tone}`}>{status.text}</p>}
-          {p.stock <= 0 && <p className="text-xs text-red-600">Agotado: no sale en el carrusel</p>}
+      <div className="h-1.5 overflow-hidden rounded-full bg-stone-100">
+        <div className="h-full rounded-full bg-stone-900" style={{ width: `${time.bar}%` }} />
+      </div>
+    </div>
+  );
+}
+
+// Tarjeta de una oferta: al tocarla abre una pantalla con el producto, el tiempo, el descuento, Guardar y Quitar
+function OfferCard({ p, now }: { p: FlashRowData; now: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const status = statusOf(p, now);
+  const time = timeOf(p, now);
+  const close = () => dialog.current?.close();
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => dialog.current?.showModal()}
+        className="flex w-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white text-left transition-[border-color,transform] duration-150 ease-out hover:border-stone-400 active:scale-[0.99]"
+      >
+        <div className="relative w-full overflow-hidden">
+          <Photo p={p} className="aspect-[4/3] w-full" />
+          <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-sm font-bold text-white">-{p.discountPercentage}%</span>
         </div>
-        <FlashForm p={p} now={now} />
-      </div>
+        <div className="flex w-full flex-col gap-3 p-4">
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{p.name}</p>
+            <p className="text-xs text-stone-500">{CATEGORIES[p.category]}</p>
+            {p.stock <= 0 && <p className="text-xs text-red-600">Agotado: no sale en el carrusel</p>}
+          </div>
+          {time && <TimeInfo time={time} />}
+        </div>
+      </button>
+
+      <dialog
+        ref={dialog}
+        aria-label={`Oferta de ${p.name}`}
+        onClick={(e) => e.target === e.currentTarget && close()}
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 backdrop:bg-black/50 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:max-w-3xl sm:rounded-2xl"
+      >
+        <div className="flex h-full flex-col sm:h-auto sm:max-h-[90dvh]">
+          <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
+            <h2 className="text-lg font-bold">Oferta relámpago</h2>
+            <button type="button" onClick={close} aria-label="Cerrar" className="rounded-full p-2 text-xl leading-none hover:bg-stone-100">
+              ×
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+           <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-[16rem_minmax(0,1fr)]">
+            <div className="relative mx-auto w-48 overflow-hidden rounded-xl sm:w-full">
+              <Photo p={p} className="aspect-[4/5] w-full" />
+              <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-sm font-bold text-white">-{p.discountPercentage}%</span>
+            </div>
+            <div className="flex min-w-0 flex-col gap-4">
+              <div>
+                <p className="text-xl font-bold">{p.name}</p>
+                <p className="text-sm text-stone-500">
+                  {CATEGORIES[p.category]} · {p.stock > 0 ? `${p.stock} en stock` : "Agotado: no sale en el carrusel"}
+                </p>
+                {status && <p className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs ${status.tone}`}>{status.text}</p>}
+              </div>
+              {time && <TimeInfo time={time} />}
+              <div className="rounded-xl border border-stone-200 p-4">
+                <p className="mb-3 text-sm font-semibold">Tiempo y descuento</p>
+                <FlashForm p={p} now={now} onSaved={close} />
+              </div>
+            </div>
+           </div>
+          </div>
+        </div>
+      </dialog>
     </li>
   );
 }
@@ -220,7 +299,7 @@ function AddOfferCard({ candidates, now }: { candidates: FlashRowData[]; now: nu
   );
 }
 
-const grid = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
+const grid = "grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3";
 // key incluye fechas y descuento: tras guardar, la tarjeta se vuelve a montar con los datos nuevos
 const cardKey = (p: FlashRowData) => `${p.id}-${p.flashStartsAt}-${p.flashEndsAt}-${p.discountPercentage}`;
 

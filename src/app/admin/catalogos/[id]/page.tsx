@@ -36,10 +36,10 @@ export default async function EditShowcase({ params }: { params: Promise<{ id: s
               {s.active ? "Activo" : "Pausado"}
             </span>
           </h1>
-          <p className="text-sm text-stone-500">Link: /catalogo/{s.slug}</p>
+          <p className="text-sm text-stone-500">Link: /tv/{s.slug}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={`/catalogo/${s.slug}`} target="_blank" rel="noopener" className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
+          <a href={`/tv/${s.slug}`} target="_blank" rel="noopener" className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700">
             Ver en pantalla ↗
           </a>
           <CopyLink slug={s.slug} />
