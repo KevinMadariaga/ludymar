@@ -17,6 +17,9 @@ const userSchema = new Schema(
     // "sal:hash" con scrypt (src/lib/auth.ts); nunca sale del servidor
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["customer", "pos", "admin"], default: "customer" },
+    // false = registrada pero sin activar (falta abrir el enlace del correo).
+    // Sin el campo (cuentas viejas, admin, vendedores) = activa.
+    emailVerified: { type: Boolean },
   },
   { timestamps: true }
 );

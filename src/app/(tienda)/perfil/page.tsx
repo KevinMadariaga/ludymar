@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
+import { ChangePasswordForm, DeleteAccountForm } from "@/components/AuthForms";
 import { StatusBadge } from "@/components/OrderView";
 import { requireUser } from "@/lib/auth";
 import { formatStoreDate } from "@/lib/dates";
@@ -33,9 +34,10 @@ function SoonButton({ children }: { children: React.ReactNode }) {
 }
 
 // Mi cuenta: menú (perfil, pedidos, contraseña) + contenido de la opción elegida (?tab=)
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string; activada?: string; clave?: string }> }) {
   const user = await requireUser();
-  const raw = (await searchParams).tab;
+  const sp = await searchParams;
+  const raw = sp.tab;
   const tab: Tab = raw && Object.hasOwn(TABS, raw) ? (raw as Tab) : "perfil";
   const orders = await getMyOrders(user.id);
   const active = orders.filter((o) => o.status !== "delivered" && o.status !== "cancelled").length;
@@ -47,6 +49,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
+      {(sp.activada || sp.clave) && (
+        <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800 md:col-span-2">
+          {sp.activada ? "¡Tu cuenta quedó activada! Ya puedes hacer pedidos." : "Contraseña nueva guardada."}
+        </p>
+      )}
       {/* Menú de la cuenta */}
       <aside className="flex min-w-0 flex-col gap-4">
         <div className={`${card} flex items-center gap-3`}>
@@ -146,6 +153,15 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               </div>
               <SoonButton>Guardar dirección</SoonButton>
             </section>
+            {user.role === "customer" && (
+              <section className="flex flex-col gap-3 rounded-xl border border-red-200 bg-white p-4 sm:p-6">
+                <div>
+                  <h2 className="font-semibold text-red-800">Eliminar mi cuenta</h2>
+                  <p className="text-sm text-stone-600">Borra tu cuenta y tus datos personales. No se puede deshacer.</p>
+                </div>
+                <DeleteAccountForm />
+              </section>
+            )}
           </>
         )}
 
@@ -201,21 +217,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           ))}
 
         {tab === "contrasena" && (
-          <section className={`${card} flex max-w-md flex-col gap-4 text-sm`}>
-            <label className="flex flex-col gap-1">
-              Contraseña actual
-              <input type="password" autoComplete="current-password" className={field} />
-            </label>
-            <label className="flex flex-col gap-1">
-              Nueva contraseña
-              <input type="password" autoComplete="new-password" className={field} />
-              <span className="text-xs text-stone-500">Mínimo 8 caracteres.</span>
-            </label>
-            <label className="flex flex-col gap-1">
-              Confirmar nueva contraseña
-              <input type="password" autoComplete="new-password" className={field} />
-            </label>
-            <SoonButton>Cambiar contraseña</SoonButton>
+          <section className={`${card} max-w-md`}>
+            <ChangePasswordForm />
           </section>
         )}
       </div>

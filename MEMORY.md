@@ -5,7 +5,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Estado actual
 - Hecho (2026-12-02/03): tienda (menú, buscador, colección estilo DFYNE con filtros, ficha, carrito), cuentas y roles, panel admin separado (productos en tarjetas, ofertas, portada editable, pedidos, ajustes, usuarios), móvil revisado a 390 px.
 - **Fase 4 pedidos web** hecha: WhatsApp, pedido desde carrito (con sesión), línea de tiempo, "Mis pedidos", `/admin/pedidos`. Probado de punta a punta.
-- **Mi cuenta** (`/perfil`): datos, dirección y contraseña **solo visuales** ("Próximamente").
+- **Cuentas con correo** (2026-12-04): vista de `/login` con "¿No tienes cuenta? Regístrate", activación por enlace, "Olvidé mi contraseña", cambiar contraseña en Mi cuenta, límite de intentos. Decisiones de la dueña: sin Google; enlace (no código); Gmail + `nodemailer`; cuentas viejas activas; admin/vendedores no activan. Probado en navegador: vistas a 390 px, enlace inválido, bloqueo al 6.º intento, contraseñas distintas, respuesta genérica. Envío real probado (2026-12-04): correo llegó y la activación funcionó; cuenta de prueba borrada. Claves de Gmail en `.env.local` (Gmail solo de la tienda, recomendado por seguridad); falta confirmar que estén en Vercel. "Eliminar mi cuenta" hecho (decisiones de la dueña: pedidos viejos se conservan sin datos personales; con pedidos en curso no se deja; confirma con contraseña; al final de Mi perfil). Probado con cliente y pedidos ficticios (borrados). Mi cuenta: datos y dirección siguen solo visuales.
 - **POS entregas A y B hechas** (2026-12-03): vender, ventas, inventario, resumen, vendedores; apartados (saldo a favor) y préstamos. Probado en Chrome como admin. **No probado**: ingresar como vendedor, imprimir en impresora real, "Entregar" apartado, "Devuelto" préstamo.
 - **POS entrega C hecha** (2026-12-03): cambios en `/pos/cambios` (venta o pedido web, 15 días, igual o mayor valor, cobra diferencia). Probado en Chrome V-0002 → C-0001 (diferencia 10.000, stock y resumen OK); borrado y stock restaurado. Rehecho igual día: lista del mes (tienda + web), una por una, catálogo filtrado ≥ valor, venta muestra la nueva con "Cambio" + sección de cambios con fotos; probado mismo valor (V-0003) y borrado. **No probado**: cambio de pedido web (LM-0001 está en Confirmado). Vender solo vende; apartados/préstamos se crean en su sección (`?crear=1`).
 - **Cierre de caja** hecho (2026-12-03): decisiones de la dueña: guardar cierre, solo efectivo, se puede seguir vendiendo con aviso. Probado (falta detectada, ticket) y borrado.
@@ -18,7 +18,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Datos de prueba (2026-12-03, la dueña pidió cambiarlos): 5 blusas `testData: true` con fotos de `imagenes de prueba/` (ignorada en git: fotos de internet, no publicarlas en el repo) (borrar solo cuando la dueña diga "borra los productos de prueba": `npm run seed:test -- --remove`); cuenta cliente de prueba `testData: true` con acceso en `.env.cuenta-prueba` (local, ignorado). Borrar la cuenta antes de publicar.
 
 ## Plan aprobado (pendiente)
-- Antes de publicar: cambiar la contraseña de prueba del admin y agregar límite de intentos de login.
+- Antes de publicar: cambiar la contraseña de prueba del admin.
 - Después: método de pago en la web (la dueña: "primero ese proceso, luego el método de pagos").
 - Propuesto, sin decidir: stock por color y talla (cambia el esquema de `Product`, formulario, carrito, pedidos, ventas y seed). La dueña quiere ver tallas por color en el inventario.
 

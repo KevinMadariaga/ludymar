@@ -52,6 +52,13 @@ export async function endSession() {
   store.delete(COOKIE);
 }
 
+// Cierra las sesiones de la cuenta en otros equipos (deja la actual, si la hay)
+export async function endOtherSessions(userId: string) {
+  const token = (await cookies()).get(COOKIE)?.value;
+  await connectDB();
+  await Session.deleteMany({ user: userId, ...(token ? { tokenHash: { $ne: hashToken(token) } } : {}) });
+}
+
 export type CurrentUser = { id: string; name: string; email: string; username: string; role: Role };
 export type Role = "customer" | "pos" | "admin";
 
